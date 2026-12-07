@@ -25,9 +25,9 @@
     <nav class="pick" aria-label="Embedded page">
       <a href="?page=home">Landing page</a>
       <a href="?page=projects">Projects</a>
-      <a href="?page=case">Case study</a>
-      <a href="?page=onl">ONL</a>
-      <a href="?page=mekuwen">Mekuwen</a>
+      <a href="?page=case">Residential A</a>
+      <a href="?page=commercial-o">Commercial O</a>
+      <a href="?page=residential-b">Residential B</a>
     </nav>
   </div></div>
 
@@ -37,7 +37,7 @@
 
   <script>
     (function () {
-      var pages = { home: '/embed/', projects: '/embed/projects/', case: '/embed/projects/j77a/', onl: '/embed/projects/onl/', mekuwen: '/embed/projects/mekuwen/' };
+      var pages = { home: '/embed/', projects: '/embed/projects/', case: '/embed/projects/residential-a/', 'commercial-o': '/embed/projects/commercial-o/', 'residential-b': '/embed/projects/residential-b/' };
       var key = new URLSearchParams(location.search).get('page') || 'home';
       if (!pages[key]) key = 'home';
       document.querySelector('.pick a[href="?page=' + key + '"]').setAttribute('aria-current', 'page');

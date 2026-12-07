@@ -23,19 +23,19 @@
     '/': [
       { id: 'bill', sel: 'button', re: /^[A-Z] .+\+/, title: 'Open a line of the bill', body: 'Tap any element to see what was measured and how it was priced.', g: 'tap', also: function () { return pickAll('button', /^[A-Z] .+[+−]/); } },
       { id: 'stages', sel: 'button', re: /^0[1-6]$/, group: true, title: 'Walk through the six stages', body: 'Tap a number, or use Next stage, to see what we do at each step of a project.', g: 'tap', also: function () { return pickAll('button', /^(0[1-6]|← Previous|Next stage →)$/); } },
-      { id: 'strip', sel: 'a', re: /^(ONL|Kings Tower)/, title: 'Swipe for more buildings', body: 'This row scrolls sideways. Swipe it to see other projects we have costed.', g: 'swipe', scroller: true }
+      { id: 'strip', sel: 'a', re: /^(Commercial development O|Kings Tower)/, title: 'Swipe for more buildings', body: 'This row scrolls sideways. Swipe it to see other projects we have costed.', g: 'swipe', scroller: true }
     ],
     '/projects/': [
       { id: 'filters', sel: 'button', re: /^Residential \d+$/, group: true, title: 'Filter the list', body: 'Tap a sector or a status to narrow the projects down. Tap All to reset.', g: 'tap', also: function () { return pickAll('[role=group] button'); } },
       { id: 'map', sel: 'button', re: /^Lagos, \d+ projects?$/, title: 'Pick a city on the map', body: 'Tap a pin to show only the projects in that city.', g: 'tap', also: function () { return pickAll('button', /, \d+ projects?$/); } }
     ],
-    '/projects/onl/': [
+    '/projects/commercial-o/': [
       { id: 'model4d', sel: 'iframe[data-cw4d]', frame: true, inside: true, title: 'Watch it go up, or pick a floor', body: 'Press Play the build to run the programme month by month, or tap Floor by floor and choose a level. Drag the model to turn it.', g: 'tap' }
     ],
-    '/projects/mekuwen/': [
+    '/projects/residential-b/': [
       { id: 'model4d', sel: 'iframe[data-cw4d]', frame: true, inside: true, title: 'Watch it go up, or pick a floor', body: 'Press Play the build to run the programme month by month, or tap Floor by floor and choose a level. Drag the model to turn it.', g: 'tap' }
     ],
-    '/projects/j77a/': [
+    '/projects/residential-a/': [
       { id: 'model', sel: 'canvas', title: 'Turn the model', body: 'Drag to look around the house. Use + and − to zoom in and out.', g: 'drag', inside: true },
       { id: 'build', sel: 'button', re: /^Play the build$/, title: 'Watch it go up', body: 'Press play, or tap a stage, to build the house one Bill of Quantities stage at a time.', g: 'tap', also: function () { return pickAll('button', /^(0[1-8] .+|Play the build|Pause|Previous stage|Next stage)$/); } },
       { id: 'floors', after: 'model', sel: 'button', re: /^Floor by floor$/, title: 'Look inside each floor', body: 'Switch to Floor by floor, then pick a level to cut through it.', g: 'tap' },
