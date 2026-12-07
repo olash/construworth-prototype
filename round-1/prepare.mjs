@@ -1,5 +1,7 @@
 // Runs on Vercel at build time: copies the static site and fetches the firm's own images
-// (logo and project photography) from construworth.com, resized for the web.
+// (logo and project photography), resized for the web. The old construworth.com site is
+// being retired, so when an image is gone from there the copy already published on this
+// prototype is used instead, and a build never fails over a missing image.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -7,6 +9,9 @@ import sharp from 'sharp';
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, 'public');
 const OFFLINE = process.env.OFFLINE === '1';
+const PUBLISHED = process.env.ASSET_FALLBACK || 'https://construworth-round-1.vercel.app';
+// Files renamed since the last published build.
+const OLD_NAMES = { '2024-07-residential-b-1': '2024-07-mekuwen-1' };
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'site'), OUT, { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets/cw'), { recursive: true });
@@ -23,7 +28,7 @@ async function get(url) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return Buffer.from(await r.arrayBuffer());
       } catch (e) {
-        if (i === 3) throw new Error(url + ': ' + e.message);
+        if (i === 3) { console.warn('unavailable: ' + url + ' (' + e.message + ')'); return null; }
         await new Promise((res) => setTimeout(res, 800 * (i + 1)));
       }
     }
@@ -41,9 +46,38 @@ function placeholder(item) {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-let ok = 0;
+async function published(rel) {
+  if (OFFLINE) return null;
+  const names = [rel];
+  for (const [n, o] of Object.entries(OLD_NAMES)) if (rel.includes(n)) names.push(rel.replace(n, o));
+  for (const name of names) {
+    try {
+      const r = await fetch(PUBLISHED + '/' + name);
+      if (r.ok) return Buffer.from(await r.arrayBuffer());
+    } catch (e) {}
+  }
+  return null;
+}
+
+let ok = 0, reused = 0, missing = 0;
 await Promise.all(list.map(async (item) => {
-  const src = (await get(item.url)) || (await placeholder(item));
+  const fresh = await get(item.url);
+  if (!fresh) {
+    // Gone from the old site: reuse the copy this prototype already publishes.
+    if (item.file === '__icon') {
+      const fav = await published('favicon.png'), touch = await published('apple-touch-icon.png');
+      if (fav && touch) {
+        fs.writeFileSync(path.join(OUT, 'favicon.png'), fav);
+        fs.writeFileSync(path.join(OUT, 'apple-touch-icon.png'), touch);
+        reused++; ok++; return;
+      }
+    } else {
+      const copy = await published('assets/cw/' + item.file);
+      if (copy) { fs.writeFileSync(path.join(OUT, 'assets/cw', item.file), copy); reused++; ok++; return; }
+    }
+    if (!OFFLINE) { missing++; console.warn('placeholder used for ' + item.file); }
+  }
+  const src = fresh || (await placeholder(item));
   if (item.file === '__icon') {
     const icon = await sharp(src).resize(220, 220, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
     const base = await sharp({ create: { width: 300, height: 300, channels: 4, background: '#504F53' } })
@@ -58,4 +92,4 @@ await Promise.all(list.map(async (item) => {
   }
   ok++;
 }));
-console.log(`prepared ${ok} remote assets${OFFLINE ? ' (offline placeholders)' : ''}`);
+console.log(`prepared ${ok} remote assets (${reused} reused from the published site, ${missing} placeholders)${OFFLINE ? ' (offline placeholders)' : ''}`);
